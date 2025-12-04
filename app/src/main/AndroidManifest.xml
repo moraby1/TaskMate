@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.assignment.taskmate">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="TaskMate"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!-- Launcher / Login Activity -->
+        <activity
+            android:name=".ui.LoginActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Landing Page -->
+        <activity
+            android:name=".ui.LandingActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <!-- Task List Screen -->
+        <activity
+            android:name=".ui.TaskListActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <!-- Create Task Screen -->
+        <activity
+            android:name=".ui.CreateTaskActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <!-- Task Detail Screen -->
+        <activity
+            android:name=".ui.TaskDetailActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <!-- Admin Page (newly added) -->
+        <activity
+            android:name=".ui.AdminActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+    </application>
+</manifest>
