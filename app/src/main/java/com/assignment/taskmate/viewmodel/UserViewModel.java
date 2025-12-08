@@ -11,11 +11,6 @@ import com.assignment.taskmate.model.User;
 
 import java.util.List;
 
-/**
- * ViewModel for User operations.
- * Connects the UI with AppRepository.
- * Supports both LiveData and synchronous lookups for LoginActivity.
- */
 public class UserViewModel extends AndroidViewModel {
 
     private final AppRepository repository;
@@ -27,10 +22,7 @@ public class UserViewModel extends AndroidViewModel {
         allUsers = repository.getAllUsers();
     }
 
-    // ========================
-    // USER OPERATIONS
-    // ========================
-
+    // user operations
     public LiveData<List<User>> getAllUsers() {
         return allUsers;
     }
@@ -47,13 +39,7 @@ public class UserViewModel extends AndroidViewModel {
         return repository.getUserById(userId);
     }
 
-    /**
-     * Synchronous lookup of a user by username.
-     * Must be called from a background thread to avoid blocking the UI.
-     *
-     * @param username the username to search
-     * @return User object if found, otherwise null
-     */
+
     public User findUserSync(String username) {
         return repository.findUserByUsernameSync(username);
     }

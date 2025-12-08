@@ -21,15 +21,12 @@
             </intent-filter>
         </activity>
 
-<<<<<<< HEAD
-=======
         <!-- Sign Up Activity -->
         <activity
             android:name=".ui.SignUpActivity"
             android:exported="true"
             android:theme="@style/AppTheme" />
 
->>>>>>> 2d772fb (Initial commit with updated TaskMate code)
         <!-- Landing Page -->
         <activity
             android:name=".ui.LandingActivity"
@@ -54,11 +51,7 @@
             android:exported="false"
             android:theme="@style/AppTheme" />
 
-<<<<<<< HEAD
-        <!-- Admin Page (newly added) -->
-=======
         <!-- Admin Page -->
->>>>>>> 2d772fb (Initial commit with updated TaskMate code)
         <activity
             android:name=".ui.AdminActivity"
             android:exported="false"

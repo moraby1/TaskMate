@@ -12,10 +12,6 @@ import com.assignment.taskmate.model.Category;
 
 import java.util.List;
 
-/**
- * ViewModel for TaskMate app.
- * Connects the UI layer with AppRepository.
- */
 public class TaskViewModel extends AndroidViewModel {
 
     private final AppRepository repository;
@@ -25,10 +21,7 @@ public class TaskViewModel extends AndroidViewModel {
         repository = new AppRepository(application);
     }
 
-    // ========================
-    // TASK OPERATIONS
-    // ========================
-
+    // task operations
     public LiveData<List<Task>> getAllTasks() {
         return repository.getAllTasks();
     }
@@ -50,10 +43,7 @@ public class TaskViewModel extends AndroidViewModel {
         repository.deleteTask(task);
     }
 
-    // ========================
-    // CATEGORY OPERATIONS
-    // ========================
-
+    // task operations
     public LiveData<List<Category>> getAllCategories() {
         return repository.getAllCategories();
     }

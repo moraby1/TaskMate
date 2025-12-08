@@ -2,21 +2,8 @@ package com.assignment.taskmate.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
-<<<<<<< HEAD
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Toast;
-
-import androidx.appcompat.app.AppCompatActivity;
-
-import com.assignment.taskmate.R;
-
-public class LoginActivity extends AppCompatActivity {
-
-    private EditText etUser, etPass;
-    private Button btnLogin, btnSignup;
-=======
 import android.text.TextUtils;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -31,97 +18,71 @@ public class LoginActivity extends AppCompatActivity {
 
     private ActivityLoginBinding binding;
     private UserViewModel userViewModel;
->>>>>>> 2d772fb (Initial commit with updated TaskMate code)
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-<<<<<<< HEAD
-        setContentView(R.layout.activity_login);
 
-        // Initialize views (make sure IDs match your XML)
-        etUser = findViewById(R.id.etUsername);
-        etPass = findViewById(R.id.etPassword);
-        btnLogin = findViewById(R.id.btnLogin);
-        btnSignup = findViewById(R.id.btnGoSignup);
-
-        // Sign Up button (optional)
-        btnSignup.setOnClickListener(v ->
-                Toast.makeText(this, "Sign Up screen not implemented yet", Toast.LENGTH_SHORT).show()
-        );
-
-        // Hardcoded test login
-        btnLogin.setOnClickListener(v -> {
-            String username = etUser.getText().toString().trim();
-            String password = etPass.getText().toString().trim();
-
-            if(username.isEmpty() || password.isEmpty()){
-                Toast.makeText(this, "Enter username and password", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Hardcoded credentials
-            if(username.equals("testuser") && password.equals("1234")){
-                try {
-                    Intent i = new Intent(LoginActivity.this, LandingActivity.class);
-                    i.putExtra("userId", 1); // arbitrary userId
-                    startActivity(i);
-                    finish();
-                } catch(Exception e){
-                    Toast.makeText(this, "LandingActivity not found!", Toast.LENGTH_LONG).show();
-                    e.printStackTrace();
-                }
-            } else {
-                Toast.makeText(this, "Invalid credentials", Toast.LENGTH_SHORT).show();
-            }
-        });
-=======
-
+        // Initialize ViewBinding
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Initialize ViewModel using Factory
         UserViewModelFactory factory = new UserViewModelFactory(getApplication());
         userViewModel = new ViewModelProvider(this, factory).get(UserViewModel.class);
 
-        // Use clear, descriptive method calls
-        setupButtons();
+        // Setup buttons using factor pattern
+        binding.btnGoSignup.setOnClickListener(new SignUpButtonClickListener());
+        binding.btnLogin.setOnClickListener(new LoginButtonClickListener());
     }
 
-    private void setupButtons() {
-        binding.btnGoSignup.setOnClickListener(view -> {
-            Intent intent = new Intent(LoginActivity.this, SignUpActivity.class);
-            startActivity(intent);
-        });
-
-        binding.btnLogin.setOnClickListener(view -> attemptLogin());
+    // Inner class for SignUp button
+    private class SignUpButtonClickListener implements View.OnClickListener {
+        @Override
+        public void onClick(View clickedView) {
+            Intent signUpIntent = new Intent(LoginActivity.this, SignUpActivity.class);
+            startActivity(signUpIntent);
+        }
     }
 
-    private void attemptLogin() {
-        String username = binding.etUsername.getText().toString().trim();
-        String password = binding.etPassword.getText().toString().trim();
+    // Inner class for Login button
+    private class LoginButtonClickListener implements View.OnClickListener {
+        @Override
+        public void onClick(View clickedView) {
+            handleLogin();
+        }
+    }
+    private void handleLogin() {
+        final String username = binding.etUsername.getText().toString().trim();
+        final String password = binding.etPassword.getText().toString().trim();
 
         if (TextUtils.isEmpty(username) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Enter username and password", Toast.LENGTH_SHORT).show();
+            Toast.makeText(LoginActivity.this, "Enter username and password", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Run database lookup in background thread
-        new Thread(() -> {
-            User user = userViewModel.findUserSync(username);
+        // Run DB lookup in background thread
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final User user = userViewModel.findUserSync(username);
 
-            runOnUiThread(() -> {
-                if (user == null) {
-                    Toast.makeText(this, "User not found", Toast.LENGTH_SHORT).show();
-                } else if (!user.getPassword().equals(password)) {
-                    Toast.makeText(this, "Invalid password", Toast.LENGTH_SHORT).show();
-                } else {
-                    Intent intent = new Intent(LoginActivity.this, LandingActivity.class);
-                    intent.putExtra("userId", user.getId());
-                    startActivity(intent);
-                    finish();
-                }
-            });
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (user == null) {
+                            Toast.makeText(LoginActivity.this, "User not found", Toast.LENGTH_SHORT).show();
+                        } else if (!user.getPassword().equals(password)) {
+                            Toast.makeText(LoginActivity.this, "Invalid password", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Intent landingIntent = new Intent(LoginActivity.this, LandingActivity.class);
+                            landingIntent.putExtra("userId", user.getId());
+                            startActivity(landingIntent);
+                            finish();
+                        }
+                    }
+                });
+            }
         }).start();
->>>>>>> 2d772fb (Initial commit with updated TaskMate code)
     }
 }

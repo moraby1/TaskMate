@@ -27,6 +27,7 @@ android {
     //  Enable ViewBinding
     buildFeatures {
         viewBinding true
+        dataBinding true
     }
 
     compileOptions {
