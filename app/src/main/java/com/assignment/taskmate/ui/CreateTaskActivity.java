@@ -1,104 +1,136 @@
 package com.assignment.taskmate.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.assignment.taskmate.R;
 import com.assignment.taskmate.data.AppRepository;
+import com.assignment.taskmate.databinding.ActivityCreateTaskBinding;
 import com.assignment.taskmate.model.Category;
 import com.assignment.taskmate.model.Task;
 import com.assignment.taskmate.viewmodel.TaskViewModel;
+import com.assignment.taskmate.viewmodel.TaskViewModelFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CreateTaskActivity extends AppCompatActivity {
 
-    private EditText etName, etDesc, etDeadline;
-    private Spinner spPriority, spCategory;
-    private Button btnCreate;
-    private TaskViewModel taskVM;
+    private ActivityCreateTaskBinding binding;
+    private TaskViewModel taskViewModel;
+    private int userId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_create_task);
 
-        // Initialize views
-        etName = findViewById(R.id.etTaskName);
-        etDesc = findViewById(R.id.etTaskDesc);
-        etDeadline = findViewById(R.id.etDeadline);
-        spPriority = findViewById(R.id.spPriority);
-        spCategory = findViewById(R.id.spCategory);
-        btnCreate = findViewById(R.id.btnCreateTask);
+        // Initialize ViewBinding
+        binding = ActivityCreateTaskBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
-        // Priority spinner
-        ArrayAdapter<String> priorityAdapter = new ArrayAdapter<>(this,
+        // Get userId from Intent
+        userId = getIntent().getIntExtra("userId", 0);
+
+        // Initialize ViewModel using factory pattern
+        TaskViewModelFactory factory = new TaskViewModelFactory(getApplication());
+        taskViewModel = new ViewModelProvider(this, factory).get(TaskViewModel.class);
+
+        setupPrioritySpinner();
+        observeCategories();
+        setupCreateButton();
+    }
+
+    // Configure priority dropdown
+    private void setupPrioritySpinner() {
+        ArrayAdapter<String> priorityAdapter = new ArrayAdapter<>(
+                this,
                 android.R.layout.simple_spinner_item,
-                new String[]{"Low", "Medium", "High"});
+                new String[]{"Low", "Medium", "High"}
+        );
         priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spPriority.setAdapter(priorityAdapter);
+        binding.spPriority.setAdapter(priorityAdapter);
+    }
 
-        // Initialize ViewModel
-        taskVM = new ViewModelProvider(this).get(TaskViewModel.class);
-
-        // Populate category spinner
-        taskVM.getAllCategories().observe(this, categories -> {
+    // Observe category list and populate spinner
+    private void observeCategories() {
+        taskViewModel.getAllCategories().observe(this, categories -> {
             List<String> categoryNames = new ArrayList<>();
-            categoryNames.add("None"); // default
+            categoryNames.add("None"); // default option
+
             if (categories != null) {
-                for (Category c : categories) {
-                    categoryNames.add(c.categoryName);
+                for (Category category : categories) {
+                    categoryNames.add(category.categoryName);
                 }
             }
-            ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
+
+            ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
+                    this,
                     android.R.layout.simple_spinner_item,
-                    categoryNames);
+                    categoryNames
+            );
             categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spCategory.setAdapter(categoryAdapter);
+            binding.spCategory.setAdapter(categoryAdapter);
         });
+    }
 
-        // Create task button
-        btnCreate.setOnClickListener(v -> {
-            String name = etName.getText().toString().trim();
-            String desc = etDesc.getText().toString().trim();
-            String priority = spPriority.getSelectedItem().toString();
-            long deadline = 0;
+    // Handle Create Task button
+    private void setupCreateButton() {
+        binding.btnCreateTask.setOnClickListener(view -> createTask());
+    }
 
-            if (!TextUtils.isEmpty(etDeadline.getText().toString())) {
-                try {
-                    deadline = Long.parseLong(etDeadline.getText().toString());
-                } catch (NumberFormatException e) {
-                    deadline = 0;
-                }
+    // Validate input and create new task
+    private void createTask() {
+        String taskName = binding.etTaskName.getText().toString().trim();
+        String taskDesc = binding.etTaskDesc.getText().toString().trim();
+        String priority = binding.spPriority.getSelectedItem().toString();
+        String deadlineText = binding.etDeadline.getText().toString().trim();
+
+        if (TextUtils.isEmpty(taskName) || TextUtils.isEmpty(taskDesc)) {
+            Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        long deadline = 0;
+        try {
+            if (!TextUtils.isEmpty(deadlineText)) {
+                deadline = Long.parseLong(deadlineText);
             }
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid deadline format", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-            Integer categoryId = null;
-            if (spCategory.getSelectedItemPosition() > 0) {
-                // Optional: Map selected category name to its ID if needed
-                // categoryId = ...
+        // Optional category ID mapping
+        Integer categoryId = null;
+        if (binding.spCategory.getSelectedItemPosition() > 0) {
+            // TODO: map spinner selection to actual category ID
+        }
+
+        // Create Task object
+        Task task = new Task(taskName, taskDesc, priority, deadline, categoryId, userId, false);
+
+        // Insert task using repository callback
+        taskViewModel.insertTask(task, new AppRepository.InsertCallback() {
+            @Override
+            public void onInsertCompleted(long generatedId) {
+                runOnUiThread(() -> {
+                    Toast.makeText(CreateTaskActivity.this, "Task created successfully!", Toast.LENGTH_SHORT).show();
+                    navigateBackToLanding();
+                });
             }
-
-            Task task = new Task(name, desc, priority, deadline, categoryId, false);
-
-            // Correct CallbackLong usage
-            taskVM.insertTask(task, new AppRepository.CallbackLong() {
-                @Override
-                public void onComplete(long id) { // ✅ must include 'long id'
-                    runOnUiThread(() -> {
-                        Toast.makeText(CreateTaskActivity.this, "Task created with ID: " + id, Toast.LENGTH_SHORT).show();
-                        finish();
-                    });
-                }
-            });
         });
+    }
+
+    // Navigate back to landing activity
+    private void navigateBackToLanding() {
+        Intent intent = new Intent(CreateTaskActivity.this, LandingActivity.class);
+        intent.putExtra("userId", userId);
+        startActivity(intent);
+        finish();
     }
 }

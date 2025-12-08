@@ -20,73 +20,74 @@ public class AppRepository {
     private final CategoryDao categoryDao;
     private final TaskListDao taskListDao;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(4);
+    private final ExecutorService executorService = Executors.newFixedThreadPool(4);
 
-    // CALLBACK INTERFACE
-    public interface CallbackLong {
-        void onComplete(long id);
+    // Callback interface for insert operations returning generated IDs.
+    public interface InsertCallback {
+        void onInsertCompleted(long generatedId);
     }
 
     public AppRepository(Application application) {
         AppDatabase db = AppDatabase.getInstance(application);
-        userDao = db.userDao();
-        taskDao = db.taskDao();
-        categoryDao = db.categoryDao();
-        taskListDao = db.taskListDao();
+        this.userDao = db.userDao();
+        this.taskDao = db.taskDao();
+        this.categoryDao = db.categoryDao();
+        this.taskListDao = db.taskListDao();
     }
-
-    // ============================
-    // USERS
-    // ============================
-    public void insertUser(User user, CallbackLong cb) {
-        executor.execute(() -> {
+    // user interactions
+    public void insertUser(final User user, final InsertCallback callback) {
+        executorService.execute(() -> {
             long id = userDao.insert(user);
-            if (cb != null) cb.onComplete(id);
+            if (callback != null) callback.onInsertCompleted(id);
         });
     }
 
-    public User findUserSync(String username) {
+    public User findUserByUsernameSync(String username) {
         return userDao.findUserSync(username);
     }
 
-    public User findUserSyncById(int userId) {
-        return userDao.findUserSyncById(userId);
+    public User findUserByIdSync(int id) {
+        return userDao.findUserSyncById(id);
     }
 
     public LiveData<List<User>> getAllUsers() {
         return userDao.getAllUsers();
     }
 
-    // ============================
-    // QUICK TEST USER HELPER
-    // ============================
-    public void insertTestUser() {
-        User testUser = new User("admin", "1234"); // username: testuser, password: 1234
-        executor.execute(() -> {
-            // Check if user already exists
-            User existing = userDao.findUserSync(testUser.username);
-            if (existing == null) {
-                userDao.insert(testUser);
+    /** LiveData lookup by username (optional, returns first match as LiveData). */
+    public LiveData<User> getUserByUsername(String username) {
+        return new androidx.lifecycle.LiveData<User>() {
+            {
+                executorService.execute(() -> postValue(userDao.findUserSync(username)));
             }
-        });
+        };
     }
 
-    // ============================
-    // TASKS
-    // ============================
-    public void insertTask(Task task, CallbackLong cb) {
-        executor.execute(() -> {
+    /** LiveData lookup by id */
+    public LiveData<User> getUserById(int id) {
+        return new androidx.lifecycle.LiveData<User>() {
+            {
+                executorService.execute(() -> postValue(userDao.findUserSyncById(id)));
+            }
+        };
+    }
+
+    // ===============================
+    // TASK OPERATIONS
+    // ===============================
+    public void insertTask(final Task task, final InsertCallback callback) {
+        executorService.execute(() -> {
             long id = taskDao.insert(task);
-            if (cb != null) cb.onComplete(id);
+            if (callback != null) callback.onInsertCompleted(id);
         });
     }
 
-    public void updateTask(Task task) {
-        executor.execute(() -> taskDao.update(task));
+    public void updateTask(final Task task) {
+        executorService.execute(() -> taskDao.update(task));
     }
 
-    public void deleteTask(Task task) {
-        executor.execute(() -> taskDao.delete(task));
+    public void deleteTask(final Task task) {
+        executorService.execute(() -> taskDao.delete(task));
     }
 
     public LiveData<List<Task>> getAllTasks() {
@@ -97,13 +98,13 @@ public class AppRepository {
         return taskDao.findById(taskId);
     }
 
-    // ============================
-    // CATEGORIES
-    // ============================
-    public void insertCategory(Category category, CallbackLong cb) {
-        executor.execute(() -> {
+    // ===============================
+    // CATEGORY OPERATIONS
+    // ===============================
+    public void insertCategory(final Category category, final InsertCallback callback) {
+        executorService.execute(() -> {
             long id = categoryDao.insert(category);
-            if (cb != null) cb.onComplete(id);
+            if (callback != null) callback.onInsertCompleted(id);
         });
     }
 
@@ -111,14 +112,14 @@ public class AppRepository {
         return categoryDao.getAllCategories();
     }
 
-    // ============================
+    // ===============================
     // TASK ASSIGNMENTS
-    // ============================
-    public void assignTaskToUser(TaskList tl) {
-        executor.execute(() -> taskListDao.insert(tl));
+    // ===============================
+    public void assignTaskToUser(final TaskList tl) {
+        executorService.execute(() -> taskListDao.insert(tl));
     }
 
-    public void removeAssignment(TaskList tl) {
-        executor.execute(() -> taskListDao.delete(tl));
+    public void removeTaskAssignment(final TaskList tl) {
+        executorService.execute(() -> taskListDao.delete(tl));
     }
 }

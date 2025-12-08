@@ -1,15 +1,12 @@
 package com.assignment.taskmate.ui;
 
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
-import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.assignment.taskmate.R;
+import com.assignment.taskmate.databinding.ItemTaskBinding;
 import com.assignment.taskmate.model.Task;
 
 import java.util.ArrayList;
@@ -23,7 +20,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
         void onDelete(Task task);
     }
 
-    private List<Task> tasks = new ArrayList<>();
+    private List<Task> taskList = new ArrayList<>();
     private final OnItemClickListener listener;
 
     public TaskAdapter(OnItemClickListener listener) {
@@ -31,48 +28,62 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.TaskViewHolder
     }
 
     public void setTasks(List<Task> tasks) {
-        this.tasks = tasks != null ? tasks : new ArrayList<>();
+        this.taskList = tasks != null ? tasks : new ArrayList<>();
         notifyDataSetChanged();
     }
 
     @NonNull
     @Override
     public TaskViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_task, parent, false);
-        return new TaskViewHolder(v);
+        ItemTaskBinding binding = ItemTaskBinding.inflate(
+                LayoutInflater.from(parent.getContext()),
+                parent,
+                false
+        );
+        return new TaskViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
-        Task t = tasks.get(position);
-        holder.title.setText(t.name);               // corrected
-        holder.priority.setText(t.priority);
-        holder.deadline.setText(t.deadline == 0 ? "No deadline" : String.valueOf(t.deadline));
-        holder.bind(t, listener);
+        Task task = taskList.get(position);
+        holder.bind(task, listener);
     }
 
     @Override
     public int getItemCount() {
-        return tasks.size();
+        return taskList.size();
     }
 
     static class TaskViewHolder extends RecyclerView.ViewHolder {
-        TextView title, priority, deadline;
-        ImageButton btnComplete, btnDelete;
 
-        TaskViewHolder(@NonNull View itemView) {
-            super(itemView);
-            title = itemView.findViewById(R.id.tvTaskTitle);
-            priority = itemView.findViewById(R.id.tvPriority);
-            deadline = itemView.findViewById(R.id.tvDeadline);
-            btnComplete = itemView.findViewById(R.id.btnComplete);
-            btnDelete = itemView.findViewById(R.id.btnDelete);
+        private final ItemTaskBinding binding;
+
+        public TaskViewHolder(@NonNull ItemTaskBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
 
-        void bind(Task t, OnItemClickListener listener) {
-            itemView.setOnClickListener(v -> listener.onItemClick(t));
-            btnComplete.setOnClickListener(v -> listener.onMarkComplete(t));
-            btnDelete.setOnClickListener(v -> listener.onDelete(t));
+        void bind(Task task, OnItemClickListener listener) {
+
+            // Bind data using ViewBinding
+            binding.tvTaskTitle.setText(task.name);
+            binding.tvPriority.setText(task.priority);
+            binding.tvDeadline.setText(
+                    task.deadline == 0 ? "No deadline" : String.valueOf(task.deadline)
+            );
+
+            // Set click listeners (no lambdas with one-letter vars)
+            binding.getRoot().setOnClickListener(view ->
+                    listener.onItemClick(task)
+            );
+
+            binding.btnComplete.setOnClickListener(view ->
+                    listener.onMarkComplete(task)
+            );
+
+            binding.btnDelete.setOnClickListener(view ->
+                    listener.onDelete(task)
+            );
         }
     }
 }

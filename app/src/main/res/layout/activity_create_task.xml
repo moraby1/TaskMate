@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,28 +20,35 @@
             android:id="@+id/etTaskDesc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Description" />
+            android:hint="Description"
+            android:layout_marginTop="16dp" />
 
         <EditText
             android:id="@+id/etDeadline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Deadline" />
+            android:hint="Deadline (optional)"
+            android:layout_marginTop="16dp"
+            android:inputType="number" />
 
         <Spinner
             android:id="@+id/spPriority"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
 
         <Spinner
             android:id="@+id/spCategory"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
 
         <Button
             android:id="@+id/btnCreateTask"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Create Task" />
+            android:text="Create Task"
+            android:layout_marginTop="24dp" />
+
     </LinearLayout>
 </ScrollView>

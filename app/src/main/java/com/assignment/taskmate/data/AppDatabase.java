@@ -2,6 +2,7 @@ package com.assignment.taskmate.data;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
@@ -16,29 +17,36 @@ import com.assignment.taskmate.model.TaskList;
                 User.class,
                 Task.class,
                 Category.class,
-                TaskList.class      // ✅ Added TaskList entity
+                TaskList.class
         },
-        version = 1
+        version = 1,
+        exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
+    private static volatile AppDatabase instance;
 
-    private static AppDatabase instance;
-
+    // DAO accessors
     public abstract UserDao userDao();
     public abstract TaskDao taskDao();
     public abstract CategoryDao categoryDao();
-    public abstract TaskListDao taskListDao();   // ✅ Added DAO
+    public abstract TaskListDao taskListDao();
 
-    public static synchronized AppDatabase getInstance(Context context) {
+    public static AppDatabase getInstance(@NonNull Context context) {
+
         if (instance == null) {
-            instance = Room.databaseBuilder(
-                            context.getApplicationContext(),
-                            AppDatabase.class,
-                            "taskmate_db"
-                    )
-                    .fallbackToDestructiveMigration()
-                    .build();
+            synchronized (AppDatabase.class) {
+                if (instance == null) {
+                    instance = Room.databaseBuilder(
+                                    context.getApplicationContext(),
+                                    AppDatabase.class,
+                                    "taskmate_db"
+                            )
+                            .fallbackToDestructiveMigration()
+                            .build();
+                }
+            }
         }
+
         return instance;
     }
 }

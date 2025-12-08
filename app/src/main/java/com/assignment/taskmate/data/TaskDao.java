@@ -2,13 +2,12 @@ package com.assignment.taskmate.data;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
-import androidx.room.Query;
 import androidx.room.Update;
+import androidx.room.Delete;
+import androidx.room.Query;
 
 import com.assignment.taskmate.model.Task;
-
 import java.util.List;
 
 @Dao
@@ -27,6 +26,5 @@ public interface TaskDao {
     LiveData<List<Task>> getAllTasks();
 
     @Query("SELECT * FROM Task WHERE id = :taskId LIMIT 1")
-    Task findById(int taskId);  // <-- FIXED
-
+    Task findById(int taskId);   // <-- MUST exist
 }
